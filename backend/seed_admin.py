@@ -10,16 +10,15 @@ print("Starting seed script...")
 app = create_app()
 
 with app.app_context():
-    print("Creating tables if they don't exist...")
+    print("Dropping old tables to clear mismatched schema...")
+    db.drop_all() # <-- THIS FIXES THE ERROR
+    
+    print("Creating fresh tables with the correct schema...")
     db.create_all()
     print("Tables ready.")
 
     # Check if admin already exists using the new 'email' field
     admin = Admin.query.filter_by(email='admin@campusplacement.com').first()
-    
-    # Just in case you had an old one saved simply as 'admin'
-    if not admin:
-        admin = Admin.query.filter_by(email='admin').first()
 
     if not admin:
         hashed_pw = generate_password_hash('admin123')
@@ -27,11 +26,11 @@ with app.app_context():
         new_admin = Admin(email='admin@campusplacement.com', password=hashed_pw)
         db.session.add(new_admin)
         db.session.commit()
-        print("\nAdmin created successfully!")
+        print("\n✅ Admin created successfully!")
         print("   Email: admin@campusplacement.com")
         print("   Password: admin123")
     else:
         # Reset the password in case it's wrong
         admin.password = generate_password_hash('admin123')
         db.session.commit()
-        print(f"\nAdmin already exists - password has been reset to 'admin123' for {admin.email}")
+        print(f"\n✅ Admin already exists - password has been reset to 'admin123' for {admin.email}")
